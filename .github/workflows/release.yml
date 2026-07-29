@@ -19,7 +19,9 @@ jobs:
       matrix:
         include:
           - os: macos-latest
-            args: --mac
+            # zip only on CI: DMG creation via hdiutil is flaky on GitHub runners.
+            # A zip of the .app is fully functional; build DMGs locally if wanted.
+            args: --mac zip
           - os: windows-latest
             args: --win
           - os: ubuntu-latest
