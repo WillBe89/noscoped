@@ -1,0 +1,69 @@
+NoScoped License
+================
+
+NoScoped is dual-licensed. The free core is open-source MIT; the premium
+"supporter" features are source-available but not granted under the MIT terms.
+
+--------------------------------------------------------------------------------
+PART 1 — CORE (MIT License)
+--------------------------------------------------------------------------------
+
+The core, free self-audit application — everything that works without a supporter
+license (the smart search, person search, removal directory and templates,
+exposure advice, the wrapper/UI, the first-run installer, and settings) — is
+released under the MIT License:
+
+Copyright (c) 2026 will.be (willbe.dev)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+PART 2 — PREMIUM / SUPPORTER FEATURES (source-available, not MIT)
+--------------------------------------------------------------------------------
+
+The premium "supporter" features — the AI assistant, continuous monitoring and
+Exposure Score, AI-drafted removal emails, exposure reports and scheduled
+delivery, multi-identity management, and the licensing/entitlement code — are
+provided in this repository as SOURCE-AVAILABLE for transparency and self-build,
+but are NOT licensed under the MIT terms above.
+
+For these premium components:
+
+  - You may read, audit, and build them for your own personal use.
+  - Using them is intended to be unlocked with a one-time supporter license
+    from willbe.dev. (See the note below — this is an honesty gate, not a
+    hardened commercial lock.)
+  - You may NOT redistribute, resell, repackage, or offer the premium features
+    as a product or service, hosted or otherwise, without permission.
+  - No warranty; the liability terms in Part 1 apply here too.
+
+A note on the gate: the premium check is intentionally simple. Anyone determined
+enough can bypass it — that is understood and accepted. It exists to give people
+who find NoScoped useful a way to support the work and get some handy features in
+return, not to strictly police access. If it helped you, please support it; if
+you genuinely can't, the core is free and always will be.
+
+--------------------------------------------------------------------------------
+THIRD-PARTY TOOLS
+--------------------------------------------------------------------------------
+
+NoScoped invokes independent third-party OSINT tools (Sherlock, Maigret, holehe,
+ignorant, theHarvester, SpiderFoot) as separate processes and does not modify or
+redistribute their source. Each retains its own license — see README.md for the
+full credits and license table.

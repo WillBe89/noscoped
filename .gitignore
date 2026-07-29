@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+
+# compiled output
+dist/
+
+# wrapped OSINT tools (installed via scripts/setup.sh)
+tools/
+
+# local config & secrets (never commit)
+*.vault.enc
+noscoped.config.json
+
+# build artifacts / packaged apps
+out/
+release/
+*.dmg
+*.zip
+*.AppImage
+*.exe
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+
+# editor auto-backups
+.claude-backups/

@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+    <title>NoScoped</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- First-run responsible-use gate -->
+    <div id="terms" class="overlay hidden">
+      <div class="terms-box">
+        <img src="../assets/noscope-logo1.png" class="logo-full" alt="NoScoped" />
+        <p class="tagline">// enter one detail — it finds the right tool</p>
+        <div class="terms-body">
+          <p><strong>This tool is for auditing your own footprint</strong> — or accounts/domains you are explicitly authorized to assess.</p>
+          <p>The same lookups, pointed at someone else, become surveillance and doxxing. That is not what this is for.</p>
+          <ul>
+            <li>Only enter identifiers you own or are authorized to test.</li>
+            <li>Results from public data can be inaccurate or misattributed.</li>
+            <li>You are responsible for how you use what you find.</li>
+          </ul>
+        </div>
+        <label class="chk"><input type="checkbox" id="terms-agree" /> I will only use NoScoped on my own data or with explicit authorization.</label>
+        <button id="terms-continue" class="btn primary" disabled>Enter console</button>
+      </div>
+    </div>
+
+    <!-- First-run engine installer -->
+    <div id="installer" class="overlay hidden">
+      <div class="terms-box wide">
+        <img src="../assets/noscope-logo1.png" class="logo-full" alt="NoScoped" />
+        <p class="tagline">// first-run setup</p>
+        <div id="inst-intro">
+          <p>NoScoped needs its search engines — <strong>Sherlock, Maigret, holehe, ignorant, theHarvester, SpiderFoot</strong>. Install them automatically into <code>~/.noscoped/tools</code>. This takes a few minutes and only happens once.</p>
+          <p class="hint">Requires Python 3 on your computer. Nothing is uploaded — the tools are downloaded from their official repositories.</p>
+          <div id="inst-nopy" class="notice hidden"><span>◆</span><div>Python 3 wasn't found on your system. Install it from <a data-ext="https://www.python.org/downloads/">python.org</a> (tick "Add to PATH" on Windows), reopen NoScoped, and run setup again.</div></div>
+        </div>
+        <div id="inst-progress" class="hidden">
+          <div class="progress"><div id="inst-bar" class="progress-bar"></div></div>
+          <div id="inst-step" class="hint">starting…</div>
+          <pre id="inst-log"></pre>
+        </div>
+        <div class="inst-actions">
+          <button id="inst-run" class="btn primary">INSTALL ENGINES</button>
+          <button id="inst-skip" class="btn ghost">Skip — I'll set paths manually</button>
+          <button id="inst-done" class="btn primary hidden">DONE — ENTER CONSOLE</button>
+        </div>
+      </div>
+    </div>
+
+    <header id="topbar">
+      <div class="brand">
+        <img src="../assets/noscope-logo1.png" class="logo-bar" alt="NoScoped" />
+        <span class="ver">v1.0</span>
+      </div>
+      <nav id="tabs">
+        <button class="tab active" data-tab="search">SEARCH</button>
+        <button class="tab" data-tab="assistant">ASSISTANT</button>
+        <button class="tab" data-tab="monitor">MONITOR</button>
+        <button class="tab" data-tab="report">REPORT</button>
+        <button class="tab" data-tab="removal">REMOVAL</button>
+        <button class="tab" data-tab="spiderfoot">SPIDERFOOT</button>
+        <button class="tab" data-tab="settings">SETTINGS</button>
+        <button class="tab" data-tab="about">ABOUT</button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- SMART SEARCH -->
+      <section class="panel active" data-panel="search">
+        <div class="smart-head">
+          <div class="mode-toggle">
+            <button id="mode-single" class="mode-btn active">SINGLE DETAIL</button>
+            <button id="mode-person" class="mode-btn">PERSON SEARCH</button>
+          </div>
+
+          <div id="single-mode">
+            <div class="row">
+              <div class="smart-field">
+                <input id="q-input" class="field big" placeholder="enter a username, email, domain, phone number or IP…" autofocus />
+                <span id="q-type" class="type-chip hidden"></span>
+              </div>
+              <button id="q-run" class="btn primary">RUN</button>
+              <button id="q-cancel" class="btn ghost hidden">STOP</button>
+            </div>
+            <div id="q-route" class="route-line hidden"></div>
+          </div>
+
+          <div id="person-mode" class="hidden">
+            <div class="person-grid">
+              <input id="p-first" class="field" placeholder="First name" />
+              <input id="p-last" class="field" placeholder="Last name" />
+              <input id="p-country" class="field" placeholder="Country" />
+              <input id="p-state" class="field" placeholder="State / region (optional)" />
+            </div>
+            <div class="row">
+              <button id="p-run" class="btn primary">SEE WHAT'S PUBLIC ABOUT ME</button>
+            </div>
+            <div class="notice inline self-note">
+              <span>◆</span>
+              <div><strong>This is for finding your own exposure.</strong> It builds the same rudimentary web searches anyone could run and opens them for you to review — nothing is scraped or stored. Use it to see what's public about <em>you</em>, then use the <a data-tab-link="removal">Removal</a> tab to get listings taken down.</div>
+            </div>
+          </div>
+
+          <div id="q-limited" class="notice hidden">
+            <span>◆</span>
+            <div>
+              <strong>No paid API keys attached.</strong> Free tools (Sherlock, Maigret, holehe) still work fully. Breach depth and premium sources (HIBP, Hunter, IntelX, DeHashed…) stay limited until you add your own keys in <a data-tab-link="settings">Settings</a>. Keys are billed by each host — <em>NoScoped charges nothing</em>.
+            </div>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="results">
+            <div class="results-head"><span id="results-title">RESULTS</span><span id="q-spinner" class="spinner hidden">searching<span class="dots"><i>.</i><i>.</i><i>.</i></span></span><span id="q-count" class="badge">0</span></div>
+            <div id="q-results" class="results-body">
+              <p class="hint pad">Enter a single detail above and hit RUN. NoScoped detects what kind of identifier it is and routes it to the best tool(s) automatically.</p>
+            </div>
+          </div>
+          <div class="console">
+            <div class="results-head"><span>LIVE LOG</span></div>
+            <pre id="q-log"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ASSISTANT -->
+      <section class="panel" data-panel="assistant">
+        <div id="ai-locked" class="hidden">
+          <div class="about-disclaimer"><strong>The AI assistant is a supporter feature.</strong> Unlock it with a supporter key in <a data-tab-link="about">About</a>. It plans your self-audit, runs the scans for you, and triages the results — driven by your own AI CLI.</div>
+        </div>
+        <div id="ai-setup" class="hidden">
+          <div class="about-disclaimer"><strong>Bring your own AI.</strong> NoScoped drives whatever AI command-line tool you point it at — <u>no affiliation</u>, and you pay that provider directly (several have free tiers). Set the command in <a data-tab-link="settings">Settings → AI assistant</a>, then come back here.</div>
+          <h2>AI CLIs you can use</h2>
+          <ul class="credits">
+            <li><strong>Claude Code</strong> — <code>claude -p</code> · strong agentic + MCP support. <a data-ext="https://www.claude.com/product/claude-code">claude.com/product/claude-code</a></li>
+            <li><strong>Gemini CLI</strong> — <code>gemini -p</code>. <a data-ext="https://github.com/google-gemini/gemini-cli">github.com/google-gemini/gemini-cli</a></li>
+            <li><strong>OpenAI Codex CLI</strong> — <code>codex exec</code>. <a data-ext="https://github.com/openai/codex">github.com/openai/codex</a></li>
+            <li><strong>Ollama</strong> (fully local &amp; private) — <code>ollama run llama3</code>. <a data-ext="https://ollama.com">ollama.com</a></li>
+          </ul>
+          <p class="hint">No affiliation with any of these. Agentic support varies — chat-only tools still give advice; capable ones actually run the scans for you. Any CLI that reads a prompt on stdin works; if yours needs the prompt as an argument, put <code>{prompt}</code> where it should go.</p>
+        </div>
+        <div id="ai-chat" class="hidden">
+          <div id="ai-messages" class="ai-messages"></div>
+          <div class="ai-presets">
+            <button class="btn ghost ai-preset" data-p="Give me a short, prioritized plan of attack to reduce my exposure based on my current findings.">Plan of attack</button>
+            <button class="btn ghost ai-preset" data-p="Triage my current findings — what is most urgent and why?">Triage findings</button>
+            <button class="btn ghost ai-preset" data-p="What should I get removed first, and how?">What to remove first</button>
+          </div>
+          <div class="row">
+            <input id="ai-input" class="field" placeholder="ask the assistant… (it can run scans for you)" />
+            <button id="ai-send" class="btn primary">SEND</button>
+            <button id="ai-stop" class="btn ghost hidden">STOP</button>
+          </div>
+          <p class="hint">The assistant sees your current in-app findings and can run username/email/name scans on request. It only ever works on your own audit.</p>
+        </div>
+      </section>
+
+      <!-- REPORT -->
+      <section class="panel" data-panel="report">
+        <div id="rep-locked" class="hidden">
+          <div class="about-disclaimer"><strong>Reports &amp; identities are a supporter feature.</strong> Unlock in <a data-tab-link="about">About</a>. Keep up to 2 identities, generate a PDF exposure report anytime, and have it emailed to you on a schedule for a documented record.</div>
+        </div>
+        <div id="rep-unlocked" class="hidden">
+          <h2>Identities <span class="badge" id="rep-count">0 / 2</span></h2>
+          <p class="hint">Up to 2 active identities (yourself, or someone you're authorized to audit). Delete one to swap. <strong>The identifiers you enter below — username, email, phone — are exactly what gets scanned</strong> when you generate a report or when the scheduled report runs. Fill in whatever you want checked.</p>
+          <div id="rep-list" class="broker-list"></div>
+          <div class="form-grid" style="max-width:900px">
+            <label>Label</label><input id="ri-label" class="field" placeholder="e.g. Me, or a family member" />
+            <label>Full name</label><input id="ri-name" class="field" placeholder="First Last" />
+            <label>Username</label><input id="ri-username" class="field" />
+            <label>Email</label><input id="ri-email" class="field" />
+            <label>Phone</label><input id="ri-phone" class="field" placeholder="+61 400 000 000" />
+          </div>
+          <div class="row"><button id="ri-add" class="btn primary">ADD IDENTITY</button><span id="ri-msg" class="hint"></span></div>
+
+          <h2>Scheduled report <span class="ttip" data-tip="Generates a PDF exposure report and emails it to your SMTP 'from' address on a schedule, so you keep a dated, documented record over time. Requires SMTP configured in Settings.">ⓘ</span></h2>
+          <div class="row">
+            <label class="toggle">email me a report<input type="checkbox" id="rep-sched" /></label>
+            <select id="rep-interval" class="field" style="max-width:150px">
+              <option value="168">Weekly</option>
+              <option value="720" selected>Monthly</option>
+              <option value="24">Daily</option>
+            </select>
+            <span id="rep-schedmsg" class="hint"></span>
+          </div>
+          <p class="hint">Reports are generated locally and saved under your app-data <code>reports/</code> folder; the scheduled copy is emailed only to your own address.</p>
+        </div>
+      </section>
+
+      <!-- MONITOR -->
+      <section class="panel" data-panel="monitor">
+        <div id="mon-locked" class="hidden">
+          <div class="about-disclaimer">
+            <strong>Monitoring is a supporter feature.</strong> Unlock it with a one-time supporter key in the <a data-tab-link="about">About</a> tab. It re-runs your saved searches on a schedule, tracks your <strong>Exposure Score</strong> over time, and alerts you when new accounts, breaches or listings appear.
+          </div>
+          <p class="hint">A preview of what you'll get: a 0–100 exposure score with a trend line, background re-scans (even at startup), and desktop alerts when something changes.</p>
+        </div>
+
+        <div id="mon-unlocked" class="hidden">
+          <div class="mon-head">
+            <div id="mon-ring" class="score-ring"><span id="mon-score">–</span></div>
+            <div>
+              <h2 style="border:none;margin:0">Exposure score</h2>
+              <p class="hint" style="margin:2px 0 0">Your highest current exposure across all monitors. Lower is better — watch it drop as you clean up.</p>
+            </div>
+            <label class="toggle" style="margin-left:auto">launch at login<input type="checkbox" id="mon-autostart" /></label>
+          </div>
+
+          <h2>Monitors</h2>
+          <div class="row" style="max-width:900px">
+            <select id="mon-type" class="field" style="max-width:140px">
+              <option value="username">Username</option>
+              <option value="email">Email</option>
+              <option value="person">Name</option>
+            </select>
+            <input id="mon-value" class="field" placeholder="what to watch (your username, email, or full name)" />
+            <select id="mon-interval" class="field" style="max-width:150px">
+              <option value="24">Daily</option>
+              <option value="168" selected>Weekly</option>
+              <option value="720">Monthly</option>
+            </select>
+            <button id="mon-add" class="btn primary">MONITOR</button>
+          </div>
+          <div id="mon-list" class="broker-list"></div>
+          <p class="hint">Re-scans run quietly in the background on your chosen interval (and shortly after launch). You'll get a desktop alert when exposure changes.</p>
+        </div>
+      </section>
+
+      <!-- REMOVAL -->
+      <section class="panel" data-panel="removal">
+        <h2>Get yourself removed</h2>
+        <p class="hint">Data brokers republish your name, address, phone, age and relatives — scraped from public records. You can opt out of each, and if you're in the EU/UK (GDPR) or California (CCPA/CPRA) you can legally compel removal. This is your starting kit.</p>
+        <div class="row">
+          <input id="r-name" class="field" placeholder="your full name — pre-fills the 'find my listing' searches (optional)" />
+          <input id="r-loc" class="field" placeholder="state / region (optional)" />
+        </div>
+
+        <h2>Data brokers &amp; people-search sites</h2>
+        <p class="hint">For each: <strong>Find my listing</strong> opens a search so you can confirm you're listed, then <strong>Opt out</strong> opens that site's removal form.</p>
+        <div id="broker-list" class="broker-list"></div>
+
+        <h2>Search engines &amp; big tech</h2>
+        <div id="platform-removals" class="broker-list"></div>
+
+        <h2>Legal request templates</h2>
+        <p class="hint">Copy, fill the [brackets], and email the site's privacy/DPO contact. Cite the law that applies where you live.</p>
+        <div class="templates">
+          <div class="template">
+            <div class="template-h"><span>GDPR / UK GDPR — right to erasure (Art. 17)</span><button class="btn ghost copy-btn" data-copy="tpl-gdpr">copy</button></div>
+            <pre id="tpl-gdpr">To whom it may concern,
+
+Under Article 17 of the GDPR (and the UK GDPR), I request erasure of all personal data you hold about me, and that you cease processing and publishing it.
+
+Name: [FULL NAME]
+Location: [CITY, REGION, COUNTRY]
+Listing URL(s): [PASTE THE URL(S) YOU FOUND]
+
+Please confirm completion within one month as required by Article 12(3). I did not consent to this processing and there is no overriding legitimate ground for it (Art. 17(1)(c)).
+
+Regards,
+[FULL NAME]</pre>
+          </div>
+          <div class="template">
+            <div class="template-h"><span>CCPA / CPRA — delete &amp; do-not-sell (California)</span><button class="btn ghost copy-btn" data-copy="tpl-ccpa">copy</button></div>
+            <pre id="tpl-ccpa">To whom it may concern,
+
+Under the CCPA/CPRA, I request that you (1) delete all personal information you have collected about me, and (2) do not sell or share my personal information.
+
+Name: [FULL NAME]
+Location: [CITY, CA]
+Listing URL(s): [PASTE THE URL(S) YOU FOUND]
+
+Please confirm completion within 45 days as required by the CCPA.
+
+Regards,
+[FULL NAME]</pre>
+          </div>
+        </div>
+        <p class="hint">Removal can take days to weeks, and some brokers re-list you later — re-check every few months. Full walkthrough: <a data-ext="https://github.com/WillBe89/noscoped/blob/main/docs/REMOVAL_GUIDE.md">docs/REMOVAL_GUIDE.md</a>.</p>
+
+        <h2>AI-drafted request <span class="badge" id="mail-badge">supporter</span></h2>
+        <div id="mail-locked">
+          <p class="hint">Let the assistant draft a removal request for you, then send it from your own email with one tap. Unlock with a supporter key in <a data-tab-link="about">About</a>, and set your AI CLI + SMTP in <a data-tab-link="settings">Settings</a>.</p>
+        </div>
+        <div id="mail-composer" class="hidden">
+          <div class="form-grid" style="max-width:900px">
+            <label>Site / broker</label><input id="mail-target" class="field" placeholder="e.g. Spokeo" />
+            <label>Recipient</label><input id="mail-to" class="field" placeholder="privacy@site.com (their privacy/DPO address)" />
+            <label>Listing URL</label><input id="mail-url" class="field" placeholder="the URL of your listing (optional)" />
+            <label>Legal basis</label>
+            <select id="mail-law" class="field" style="max-width:260px">
+              <option value="GDPR Article 17 (EU/UK)">GDPR Art. 17 (EU/UK)</option>
+              <option value="CCPA/CPRA (California)">CCPA/CPRA (California)</option>
+              <option value="general privacy request">General request</option>
+            </select>
+          </div>
+          <div class="row" style="max-width:900px"><button id="mail-draft" class="btn">DRAFT WITH AI</button></div>
+          <input id="mail-subject" class="field" placeholder="subject" style="max-width:900px;margin-bottom:8px" />
+          <textarea id="mail-body" class="field" placeholder="the drafted email will appear here — review and edit before sending" style="max-width:900px;min-height:200px"></textarea>
+          <div class="row" style="max-width:900px">
+            <button id="mail-send" class="btn primary">REVIEW &amp; SEND</button>
+            <span id="mail-status" class="hint"></span>
+          </div>
+          <p class="hint">You review every word — nothing sends until you press the button, and NoScoped never sends anything on its own.</p>
+        </div>
+      </section>
+
+      <!-- SPIDERFOOT -->
+      <section class="panel" data-panel="spiderfoot">
+        <div class="row">
+          <button id="sf-start" class="btn primary">START SERVER</button>
+          <button id="sf-open" class="btn">OPEN IN BROWSER</button>
+          <button id="sf-stop" class="btn ghost">STOP</button>
+          <span id="sf-status" class="badge off">stopped</span>
+        </div>
+        <p class="hint">The full SpiderFoot web console for advanced scans (domains, names, phone numbers, 200+ modules). Runs locally at <code>127.0.0.1:5001</code>. Set API keys in its own Settings <em>or</em> the NoScoped Settings tab to unlock premium data sources.</p>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="panel" data-panel="settings">
+        <h2>Tool paths</h2>
+        <div class="form-grid">
+          <label>Sherlock binary</label><input id="s-sherlock" class="field" />
+          <label>Maigret binary</label><input id="s-maigret" class="field" />
+          <label>holehe binary</label><input id="s-holehe" class="field" />
+          <label>ignorant binary</label><input id="s-ignorant" class="field" />
+          <label>theHarvester binary</label><input id="s-theharvester" class="field" />
+          <label>SpiderFoot dir</label><input id="s-sfdir" class="field" />
+          <label>SpiderFoot python</label><input id="s-sfpy" class="field" />
+          <label>Default country code <span class="ttip" data-tip="Used for phone lookups (ignorant) when you don't prefix the number with +CC. Digits only, e.g. 61 for Australia, 1 for US/Canada, 44 for UK.">ⓘ</span></label><input id="s-cc" class="field" placeholder="e.g. 61" />
+        </div>
+        <div class="row"><button class="btn primary savebtn">SAVE</button><span class="badge savemark hidden">saved ✓</span></div>
+
+        <h2>API keys <span class="ttip" data-tip="Your keys, billed by each host directly. NoScoped takes no cut, has no affiliation, and never transmits your keys anywhere. They are encrypted at rest with your operating system's keychain and only ever decrypted locally to make the request you asked for.">ⓘ</span></h2>
+        <div id="vault-banner" class="vault-banner"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> checking secure storage…</div>
+        <div class="form-grid">
+          <label>HaveIBeenPwned</label><input id="s-hibp" class="field" type="password" placeholder="hibp-api-key" />
+        </div>
+        <p class="hint">More host keys (Hunter.io, IntelX, DeHashed, etc.) are configured inside SpiderFoot's own Settings page for now. All keys are optional — the free tools work without any. Keys are encrypted in an OS-keychain-backed vault, never sent anywhere but to the provider you're querying.</p>
+
+        <div class="row"><button class="btn primary savebtn">SAVE</button><span class="badge savemark hidden">saved ✓</span></div>
+
+        <h2>AI assistant <span class="ttip" data-tip="The command NoScoped runs for the premium assistant. The prompt is piped to its stdin, or substituted where you put {prompt}. No affiliation — you bring your own AI and pay that provider directly.">ⓘ</span></h2>
+        <div class="form-grid">
+          <label>AI CLI command</label><input id="s-aicmd" class="field" placeholder="e.g. claude -p   ·   gemini -p   ·   ollama run llama3   ·   codex exec" />
+        </div>
+        <p class="hint">Examples: <code>claude -p</code>, <code>gemini -p</code>, <code>codex exec</code>, <code>ollama run llama3</code>. Leave blank to disable the assistant. Premium only.</p>
+
+        <div class="row"><button class="btn primary savebtn">SAVE</button><span class="badge savemark hidden">saved ✓</span></div>
+
+        <h2>Supporter store <span class="ttip" data-tip="For the developer distributing NoScoped: your Lemon Squeezy product details. Set once here — no source editing. Leave the product id blank to accept any valid license key (dev/testing).">ⓘ</span></h2>
+        <div class="form-grid">
+          <label>Lemon Squeezy checkout URL</label><input id="s-lscheckout" class="field" placeholder="https://yourstore.lemonsqueezy.com/buy/xxxx" />
+          <label>Lemon Squeezy product ID</label><input id="s-lspid" class="field" placeholder="e.g. 123456 (blank = accept any valid key)" />
+          <label>Price label</label><input id="s-lsprice" class="field" placeholder="e.g. A$29.99 — shown on the unlock button" />
+        </div>
+        <p class="hint">These power the "Get a supporter key" button and bind unlocks to your product. Only you (the distributor) need to fill these.</p>
+        <div class="row" style="max-width:760px">
+          <input id="s-lstest" class="field" placeholder="paste a test-mode license key to check the wiring" />
+          <button id="s-lstestbtn" class="btn">TEST KEY</button>
+        </div>
+        <div id="s-lstestout" class="hint"></div>
+
+        <div class="row"><button class="btn primary savebtn">SAVE</button><span class="badge savemark hidden">saved ✓</span></div>
+
+        <h2>Email for removals (SMTP) <span class="ttip" data-tip="Used only to send removal requests you explicitly approve. Your password is encrypted in the OS keychain vault and never leaves your machine except to your own mail server. Premium feature.">ⓘ</span></h2>
+        <div class="form-grid">
+          <label>SMTP host</label><input id="s-smtphost" class="field" placeholder="e.g. smtp.gmail.com" />
+          <label>Port</label><input id="s-smtpport" class="field" placeholder="465" style="max-width:120px" />
+          <label>SSL/TLS</label><label class="toggle">secure<input type="checkbox" id="s-smtpsecure" checked /></label>
+          <label>Username</label><input id="s-smtpuser" class="field" placeholder="you@example.com" />
+          <label>Password</label><input id="s-smtppass" class="field" type="password" placeholder="app password (encrypted in vault)" />
+          <label>From address</label><input id="s-smtpfrom" class="field" placeholder="you@example.com (defaults to username)" />
+        </div>
+        <p class="hint">Use an <strong>app password</strong>, not your main account password (Gmail/Outlook require this). NoScoped only sends the specific emails you approve — it never sends anything on its own.</p>
+        <div class="row"><button class="btn primary savebtn">SAVE</button><span class="badge savemark hidden">saved ✓</span></div>
+
+        <h2>Backup &amp; transfer <span class="ttip" data-tip="Move your setup to another machine. Your key allows 2 activations, so importing on a 2nd computer activates it there. The export file contains your API keys and SMTP password in plaintext — keep it somewhere safe and delete it after transfer.">ⓘ</span></h2>
+        <p class="hint">Export your settings, keys and license to an <strong>encrypted</strong> file, then import it on your other machine — handy since your supporter key covers <strong>2 devices</strong>. Importing activates the license on the new machine. The file is locked with a passphrase you choose (AES-256); you'll need the same passphrase to import.</p>
+        <div class="row">
+          <input id="s-transfer-pass" class="field" type="password" placeholder="passphrase (min 6 chars) — remember it, it's not recoverable" style="max-width:420px" />
+        </div>
+        <div class="row">
+          <button id="s-export" class="btn">EXPORT (ENCRYPTED)</button>
+          <button id="s-import" class="btn">IMPORT</button>
+          <span id="s-transfer-msg" class="hint"></span>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section class="panel" data-panel="about">
+        <div class="about-disclaimer">
+          <strong>Independent. Core is free, forever.</strong> Every self-audit feature works for free. An optional <strong>one-time supporter unlock</strong> adds power features (AI triage &amp; drafted removals) — it's a thank-you, never a paywall on the essentials. NoScoped still has <u>no financial, commercial, or other relationship</u> with any wrapped tool or API provider; any keys you add — including your own AI key — are billed to <em>you</em> by those providers directly.
+        </div>
+
+        <h2>Created by</h2>
+        <p class="creator">
+          <span class="logo-mark small">⊘</span>
+          <strong>will.be</strong> — <a data-ext="https://willbe.dev">willbe.dev</a><br/>
+          <span class="hint">Wrapper app, smart-routing, and UI. The OSINT capability all belongs to the projects below.</span>
+        </p>
+
+        <h2>Full credit to the original authors</h2>
+        <p class="hint">NoScoped is only a friendly front-end. All the real work belongs to these projects and their authors — please support them.</p>
+        <ul class="credits">
+          <li><strong>Sherlock</strong> — the Sherlock Project. <a data-ext="https://github.com/sherlock-project/sherlock">github.com/sherlock-project/sherlock</a> (MIT)</li>
+          <li><strong>Maigret</strong> — soxoj. <a data-ext="https://github.com/soxoj/maigret">github.com/soxoj/maigret</a> (MIT)</li>
+          <li><strong>holehe</strong> — megadose. <a data-ext="https://github.com/megadose/holehe">github.com/megadose/holehe</a> (GPL-3.0)</li>
+          <li><strong>ignorant</strong> — megadose. <a data-ext="https://github.com/megadose/ignorant">github.com/megadose/ignorant</a> (GPL-3.0)</li>
+          <li><strong>theHarvester</strong> — Christian Martorella / laramies. <a data-ext="https://github.com/laramies/theHarvester">github.com/laramies/theHarvester</a> (GPL-2.0)</li>
+          <li><strong>SpiderFoot</strong> — Steve Micallef. <a data-ext="https://github.com/smicallef/spiderfoot">github.com/smicallef/spiderfoot</a> (MIT)</li>
+          <li><strong>Have I Been Pwned</strong> — Troy Hunt. <a data-ext="https://haveibeenpwned.com">haveibeenpwned.com</a></li>
+        </ul>
+        <p class="hint">Name: <strong>NoScoped</strong> — landing the shot without the crosshair.</p>
+
+        <h2>Supporter unlock <span class="badge" id="lic-badge">free tier</span></h2>
+        <p class="hint">A one-time unlock (<strong id="lic-price-inline">A$29.99</strong>) says thanks and turns on the premium extras. No subscription, no account, nothing hosted — your key is in your order after checkout; paste it below. It works on <strong>2 devices</strong> (desktop + laptop, or share with a friend), is verified directly with Lemon Squeezy, and works offline afterwards.</p>
+        <div id="lic-locked">
+          <p class="creator">
+            <a id="lic-buy" class="donate-btn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V5l-8-3Z"/></svg> Get a supporter key <span id="lic-price">— A$29.99</span></a>
+          </p>
+          <div class="row" style="max-width:620px">
+            <input id="lic-key" class="field" placeholder="paste your supporter key here" />
+            <button id="lic-activate" class="btn primary">UNLOCK</button>
+          </div>
+          <div id="lic-msg" class="hint"></div>
+        </div>
+        <div id="lic-unlocked" class="hidden">
+          <div class="clean-banner">Supporter unlocked — thank you for backing NoScoped. Premium features are on.</div>
+        </div>
+
+        <h2>Tip jar</h2>
+        <p class="creator">
+          <a data-ext="https://buymeacoffee.com/calclab" class="donate-btn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z"/><path d="M17 9h2a2 2 0 0 1 0 4h-2"/><line x1="7" y1="2.5" x2="7" y2="5"/><line x1="11" y1="2.5" x2="11" y2="5"/></svg> Buy me a coffee</a>
+          <span class="hint">no key, just a thank-you · or visit <a data-ext="https://willbe.dev">willbe.dev</a></span>
+        </p>
+      </section>
+    </main>
+
+    <div id="tooltip" class="tooltip hidden"></div>
+    <script src="../dist/renderer.js"></script>
+  </body>
+</html>
