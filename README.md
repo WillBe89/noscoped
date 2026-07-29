@@ -4,6 +4,8 @@
 
 # NoScoped
 
+### Are you an easy target? Find out before someone else does — don't get no-scoped.
+
 **One input. The right OSINT tool, automatically. For auditing _your own_ footprint.**
 
 [![License](https://img.shields.io/badge/License-MIT_core_%2B_supporter-00ff9c.svg)](LICENSE)
